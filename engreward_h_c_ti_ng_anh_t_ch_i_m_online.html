@@ -1,0 +1,1766 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EngReward - Học Tiếng Anh Tích Điểm (Online)</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Font: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc;
+            color: #1e293b;
+        }
+        .fade-in {
+            animation: fadeIn 0.25s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- ==================== HEADER ==================== -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+        <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+            <!-- Logo -->
+            <div class="flex items-center gap-2.5 cursor-pointer" onclick="window.switchTab('home')">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 text-white flex items-center justify-center shadow-md">
+                    <i class="fa-solid fa-graduation-cap text-lg"></i>
+                </div>
+                <div>
+                    <h1 class="font-extrabold text-lg leading-tight text-slate-900">Eng<span class="text-indigo-600">Reward</span></h1>
+                    <p class="text-[11px] text-slate-500 font-medium flex items-center gap-1.5">
+                        <span id="sync-dot" class="w-2 h-2 rounded-full bg-amber-400 inline-block"></span>
+                        <span id="sync-text">Đang kết nối...</span>
+                    </p>
+                </div>
+            </div>
+
+            <!-- Student Status & Controls -->
+            <div class="flex items-center gap-2 sm:gap-3">
+                <!-- Student Selector Button -->
+                <button id="btn-student-profile" onclick="window.openProfileModal()" class="flex items-center gap-2 bg-slate-100 hover:bg-slate-200 transition px-3 py-1.5 rounded-xl text-sm font-semibold text-slate-700">
+                    <i class="fa-solid fa-user-circle text-indigo-600 text-base"></i>
+                    <span id="header-student-name" class="max-w-[110px] truncate">Đăng nhập</span>
+                    <span class="bg-amber-100 text-amber-800 px-2 py-0.5 rounded-lg text-xs font-bold flex items-center gap-1">
+                        <i class="fa-solid fa-star text-amber-500"></i>
+                        <span id="header-student-points">0</span>
+                    </span>
+                </button>
+
+                <!-- Teacher / Student Toggle -->
+                <button id="btn-role-toggle" onclick="window.toggleRoleMode()" class="px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 transition flex items-center gap-1.5">
+                    <i class="fa-solid fa-chalkboard-user text-violet-600"></i>
+                    <span class="hidden sm:inline">Giáo viên</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Navigation Tabs (Student Mode) -->
+        <nav id="student-nav" class="max-w-6xl mx-auto px-4 flex gap-1 sm:gap-2 overflow-x-auto pb-2">
+            <button data-tab="home" onclick="window.switchTab('home')" class="nav-tab px-4 py-2 rounded-xl text-sm font-semibold whitespace-nowrap transition bg-indigo-600 text-white shadow-sm">
+                <i class="fa-solid fa-house mr-1.5"></i>Trang chủ
+            </button>
+            <button data-tab="practice" onclick="window.switchTab('practice')" class="nav-tab px-4 py-2 rounded-xl text-sm font-semibold whitespace-nowrap transition text-slate-600 hover:bg-slate-100">
+                <i class="fa-solid fa-book-open mr-1.5"></i>Ôn tập
+            </button>
+            <button data-tab="tests" onclick="window.switchTab('tests')" class="nav-tab px-4 py-2 rounded-xl text-sm font-semibold whitespace-nowrap transition text-slate-600 hover:bg-slate-100">
+                <i class="fa-solid fa-file-signature mr-1.5"></i>Bài kiểm tra
+            </button>
+            <button data-tab="store" onclick="window.switchTab('store')" class="nav-tab px-4 py-2 rounded-xl text-sm font-semibold whitespace-nowrap transition text-slate-600 hover:bg-slate-100">
+                <i class="fa-solid fa-gift mr-1.5"></i>Đổi quà
+            </button>
+        </nav>
+    </header>
+
+    <!-- ==================== MAIN CONTENT ==================== -->
+    <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-6">
+
+        <!-- STUDENT VIEW -->
+        <div id="student-view">
+
+            <!-- TAB: HOME -->
+            <section id="tab-home" class="fade-in space-y-6">
+                <!-- Hero Banner -->
+                <div class="bg-gradient-to-r from-indigo-600 via-violet-600 to-purple-600 rounded-2xl p-6 sm:p-8 text-white shadow-lg">
+                    <div class="flex flex-col md:flex-row md:items-center justify-between gap-6">
+                        <div class="space-y-2 max-w-xl">
+                            <span class="inline-block bg-white/20 backdrop-blur px-3 py-1 rounded-full text-xs font-semibold">
+                                🚀 Học vui - Tích điểm - Đổi nước ngọt miễn phí
+                            </span>
+                            <h2 class="text-2xl sm:text-3xl font-extrabold">Xin chào, <span id="hero-student-name">Học sinh</span>!</h2>
+                            <p class="text-indigo-100 text-sm sm:text-base">
+                                Hoàn thành <strong>10 câu ôn tập</strong> nhận ngay <strong>+1 điểm</strong>. Làm <strong>bài kiểm tra ≥ 8.0/10</strong> nhận ngay <strong>+2 điểm</strong>. Đủ <strong>10 điểm</strong> đổi ngay nước ngọt trị giá 30k!
+                            </p>
+                        </div>
+
+                        <!-- Progress Box -->
+                        <div class="bg-white/15 backdrop-blur rounded-2xl p-4 sm:p-5 min-w-[230px] border border-white/20">
+                            <div class="flex items-center justify-between text-xs font-semibold text-indigo-100 mb-1">
+                                <span>Điểm hiện có</span>
+                                <span id="hero-practice-progress">0/10</span>
+                            </div>
+                            <div class="text-3xl font-extrabold flex items-center gap-1.5 mb-2">
+                                <i class="fa-solid fa-star text-yellow-300"></i>
+                                <span id="hero-points">0</span>
+                                <span class="text-sm font-medium text-indigo-100">/ 10 điểm</span>
+                            </div>
+                            <div class="w-full bg-white/20 h-2 rounded-full overflow-hidden">
+                                <div id="hero-progress-bar" class="bg-yellow-300 h-2 rounded-full transition-all duration-300" style="width: 0%"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Quick Selection Board -->
+                <div>
+                    <h3 class="text-lg font-bold text-slate-800 mb-3 flex items-center gap-2">
+                        <i class="fa-solid fa-compass text-indigo-600"></i> Bảng chọn học tập
+                    </h3>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                        <button onclick="window.startPracticeMode('vocab')" class="text-left bg-white p-5 rounded-2xl border border-slate-200 hover:border-indigo-400 hover:shadow-md transition group">
+                            <div class="w-12 h-12 rounded-xl bg-blue-100 text-blue-600 flex items-center justify-center text-xl mb-3 group-hover:scale-105 transition">
+                                <i class="fa-solid fa-spell-check"></i>
+                            </div>
+                            <h4 class="font-bold text-slate-800 text-base">Ôn Từ vựng</h4>
+                            <p class="text-xs text-slate-500 mt-1">Học nghĩa, cách dùng từ vựng tiếng Anh thông dụng.</p>
+                        </button>
+
+                        <button onclick="window.startPracticeMode('grammar')" class="text-left bg-white p-5 rounded-2xl border border-slate-200 hover:border-emerald-400 hover:shadow-md transition group">
+                            <div class="w-12 h-12 rounded-xl bg-emerald-100 text-emerald-600 flex items-center justify-center text-xl mb-3 group-hover:scale-105 transition">
+                                <i class="fa-solid fa-pen-nib"></i>
+                            </div>
+                            <h4 class="font-bold text-slate-800 text-base">Ôn Ngữ pháp</h4>
+                            <p class="text-xs text-slate-500 mt-1">Luyện tập các thì, cấu trúc câu và giới từ.</p>
+                        </button>
+
+                        <button onclick="window.startPracticeMode('all')" class="text-left bg-white p-5 rounded-2xl border border-slate-200 hover:border-violet-400 hover:shadow-md transition group">
+                            <div class="w-12 h-12 rounded-xl bg-violet-100 text-violet-600 flex items-center justify-center text-xl mb-3 group-hover:scale-105 transition">
+                                <i class="fa-solid fa-layer-group"></i>
+                            </div>
+                            <h4 class="font-bold text-slate-800 text-base">Ôn Tổng hợp</h4>
+                            <p class="text-xs text-slate-500 mt-1">Trộn ngẫu nhiên câu hỏi từ vựng & ngữ pháp.</p>
+                        </button>
+
+                        <button onclick="window.switchTab('tests')" class="text-left bg-white p-5 rounded-2xl border border-slate-200 hover:border-amber-400 hover:shadow-md transition group">
+                            <div class="w-12 h-12 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center text-xl mb-3 group-hover:scale-105 transition">
+                                <i class="fa-solid fa-trophy"></i>
+                            </div>
+                            <h4 class="font-bold text-slate-800 text-base">Làm Bài kiểm tra</h4>
+                            <p class="text-xs text-slate-500 mt-1">Đạt ≥ 8/10 điểm nhận ngay <strong>+2 điểm thưởng</strong>!</p>
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB: PRACTICE -->
+            <section id="tab-practice" class="hidden fade-in space-y-5">
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                        <h2 class="text-xl font-extrabold text-slate-800">Ôn tập Từ vựng & Ngữ pháp</h2>
+                        <p class="text-sm text-slate-500">Hoàn thành 10 câu đúng/sai đều được tính tiến độ, đủ 10 câu nhận <strong>+1 điểm</strong>.</p>
+                    </div>
+                    <div class="flex items-center gap-2 bg-white border border-slate-200 rounded-xl p-1">
+                        <button data-filter="all" onclick="window.filterPractice('all')" class="practice-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-indigo-600 text-white transition">Tổng hợp</button>
+                        <button data-filter="vocab" onclick="window.filterPractice('vocab')" class="practice-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:bg-slate-100 transition">Từ vựng</button>
+                        <button data-filter="grammar" onclick="window.filterPractice('grammar')" class="practice-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:bg-slate-100 transition">Ngữ pháp</button>
+                    </div>
+                </div>
+
+                <!-- Practice Progress Bar -->
+                <div class="bg-white rounded-2xl border border-slate-200 p-4 flex items-center justify-between gap-4">
+                    <div class="flex-1">
+                        <div class="flex justify-between text-xs font-bold text-slate-600 mb-1.5">
+                            <span>Tiến độ nhận +1 điểm</span>
+                            <span id="practice-counter-text">0 / 10 câu</span>
+                        </div>
+                        <div class="w-full bg-slate-100 h-2.5 rounded-full overflow-hidden">
+                            <div id="practice-progress-bar" class="bg-emerald-500 h-2.5 rounded-full transition-all duration-300" style="width: 0%"></div>
+                        </div>
+                    </div>
+                    <div class="text-right shrink-0">
+                        <span class="text-xs text-slate-500 block">Điểm hiện có</span>
+                        <span class="font-extrabold text-amber-600 text-lg"><i class="fa-solid fa-star text-amber-400 mr-1"></i><span id="practice-points">0</span></span>
+                    </div>
+                </div>
+
+                <!-- Practice Question Card Container -->
+                <div id="practice-list-view" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                    <!-- Revision exercises list rendered dynamically -->
+                </div>
+                <div id="practice-runner-view" class="hidden space-y-4">
+                    <div class="flex items-center justify-between bg-white rounded-2xl border border-slate-200 p-4">
+                        <div>
+                            <h3 id="practice-runner-title" class="font-extrabold text-slate-800">Bài ôn tập</h3>
+                            <p id="practice-runner-desc" class="text-xs text-slate-500"></p>
+                        </div>
+                        <button onclick="window.closePracticeExercise()" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700 transition">
+                            <i class="fa-solid fa-arrow-left mr-1"></i> Danh sách bài
+                        </button>
+                    </div>
+                    <div id="practice-container" class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6">
+                        <!-- Rendered dynamically -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB: TESTS -->
+            <section id="tab-tests" class="hidden fade-in space-y-5">
+                <div id="tests-list-view" class="space-y-4">
+                    <div>
+                        <h2 class="text-xl font-extrabold text-slate-800">Bảng chọn Bài kiểm tra</h2>
+                        <p class="text-sm text-slate-500">Đạt từ <strong>8.0 / 10 điểm</strong> trở lên để nhận ngay <strong>+2 điểm thưởng</strong>!</p>
+                    </div>
+                    <div id="tests-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                        <!-- Rendered dynamically -->
+                    </div>
+                </div>
+
+                <div id="test-runner-view" class="hidden space-y-4">
+                    <div class="bg-white rounded-2xl border border-slate-200 p-5 flex flex-wrap items-center justify-between gap-3">
+                        <div>
+                            <h3 id="runner-test-title" class="text-lg font-extrabold text-slate-800">Bài kiểm tra</h3>
+                            <p id="runner-test-desc" class="text-xs text-slate-500"></p>
+                        </div>
+                        <div class="flex items-center gap-3">
+                            <div id="test-timer-badge" class="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-amber-50 border border-amber-200 text-amber-700 font-extrabold text-sm">
+                                <i class="fa-solid fa-clock"></i>
+                                <span id="test-timer-text">00:00</span>
+                            </div>
+                            <button onclick="window.cancelTest()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm transition">
+                                <i class="fa-solid fa-xmark mr-1"></i> Thoát
+                            </button>
+                        </div>
+                    </div>
+                    <div id="runner-questions" class="space-y-4">
+                        <!-- Rendered dynamically -->
+                    </div>
+                    <div class="flex justify-end">
+                        <button onclick="window.submitTest()" class="px-6 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-md transition">
+                            <i class="fa-solid fa-paper-plane mr-1.5"></i> Nộp bài kiểm tra
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB: STORE -->
+            <section id="tab-store" class="hidden fade-in space-y-6">
+                <div class="bg-gradient-to-r from-amber-500 to-orange-500 rounded-2xl p-6 text-white flex flex-wrap items-center justify-between gap-4 shadow-md">
+                    <div>
+                        <h2 class="text-xl sm:text-2xl font-extrabold">Cửa hàng Đổi quà</h2>
+                        <p class="text-amber-100 text-sm mt-1">Đủ <strong>10 điểm</strong> đổi ngay nước ngọt hoặc đồ ăn trị giá 30k!</p>
+                    </div>
+                    <div class="bg-white/20 backdrop-blur px-5 py-3 rounded-2xl border border-white/25 text-center">
+                        <span class="text-xs font-semibold text-amber-100 block">Điểm của bạn</span>
+                        <span class="text-3xl font-extrabold flex items-center gap-1.5">
+                            <i class="fa-solid fa-star text-yellow-300"></i>
+                            <span id="store-points">0</span>
+                        </span>
+                    </div>
+                </div>
+
+                <div>
+                    <h3 class="font-bold text-slate-800 text-lg mb-3">Danh sách Nước ngọt & Đồ ăn</h3>
+                    <div id="rewards-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                        <!-- Rendered dynamically -->
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-2xl border border-slate-200 p-5 space-y-3">
+                    <h3 class="font-bold text-slate-800">Lịch sử đổi quà của bạn</h3>
+                    <div id="student-redemptions" class="space-y-2 text-sm">
+                        <!-- Rendered dynamically -->
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- ==================== TEACHER ADMIN VIEW ==================== -->
+        <div id="admin-view" class="hidden fade-in space-y-6">
+            <div class="bg-slate-900 text-white rounded-2xl p-5 flex flex-wrap items-center justify-between gap-4">
+                <div>
+                    <h2 class="text-xl font-extrabold flex items-center gap-2">
+                        <i class="fa-solid fa-shield-halved text-amber-400"></i> Trang Quản Trị Giáo Viên
+                    </h2>
+                    <p class="text-xs text-slate-300 mt-1">Thêm nước ngọt, đồ ăn, câu hỏi ôn tập, bài kiểm tra và quản lý điểm học sinh (Tự động đồng bộ online).</p>
+                </div>
+                <button onclick="window.switchToStudentMode()" class="px-4 py-2 rounded-xl bg-white text-slate-900 font-bold text-sm hover:bg-slate-100 transition">
+                    <i class="fa-solid fa-arrow-left mr-1"></i> Về giao diện Học sinh
+                </button>
+            </div>
+
+            <!-- Admin Sub-Tabs -->
+            <div class="flex flex-wrap gap-2">
+                <button data-admintab="rewards" onclick="window.switchAdminTab('rewards')" class="admin-tab-btn px-4 py-2 rounded-xl text-sm font-bold bg-indigo-600 text-white transition">Quản lý Quà & Đơn đổi</button>
+                <button data-admintab="questions" onclick="window.switchAdminTab('questions')" class="admin-tab-btn px-4 py-2 rounded-xl text-sm font-bold bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 transition">Ngân hàng Câu hỏi</button>
+                <button data-admintab="tests" onclick="window.switchAdminTab('tests')" class="admin-tab-btn px-4 py-2 rounded-xl text-sm font-bold bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 transition">Quản lý Bài kiểm tra</button>
+                <button data-admintab="students" onclick="window.switchAdminTab('students')" class="admin-tab-btn px-4 py-2 rounded-xl text-sm font-bold bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 transition">Quản lý Học sinh</button>
+            </div>
+
+            <!-- ADMIN TAB: REWARDS -->
+            <div id="admin-tab-rewards" class="admin-panel space-y-6">
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <!-- Add Reward Form -->
+                    <div class="bg-white rounded-2xl border border-slate-200 p-5 space-y-3 h-fit">
+                        <h3 class="font-bold text-slate-800">Thêm Nước ngọt / Đồ ăn mới</h3>
+                        <input id="new-reward-name" type="text" placeholder="Tên món (VD: Trà sữa Oolong)" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-indigo-500">
+                        <select id="new-reward-category" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-indigo-500">
+                            <option value="Nước ngọt">Nước ngọt</option>
+                            <option value="Đồ ăn">Đồ ăn</option>
+                            <option value="Quà khác">Quà khác</option>
+                        </select>
+                        <input id="new-reward-cost" type="number" value="10" min="1" placeholder="Số điểm cần đổi" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-indigo-500">
+                        <input id="new-reward-icon" type="text" value="🥤" placeholder="Emoji biểu tượng (VD: 🥤, 🍔, 🍟)" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-indigo-500">
+                        <button onclick="window.addRewardItem()" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm transition">
+                            <i class="fa-solid fa-plus mr-1"></i> Thêm quà
+                        </button>
+                    </div>
+
+                    <!-- Rewards List & Redemptions -->
+                    <div class="lg:col-span-2 space-y-6">
+                        <div class="bg-white rounded-2xl border border-slate-200 p-5">
+                            <h3 class="font-bold text-slate-800 mb-3">Danh sách Quà hiện có</h3>
+                            <div id="admin-rewards-list" class="space-y-2"></div>
+                        </div>
+
+                        <div class="bg-white rounded-2xl border border-slate-200 p-5">
+                            <h3 class="font-bold text-slate-800 mb-3">Đơn học sinh đổi quà</h3>
+                            <div id="admin-redemptions-list" class="space-y-2"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ADMIN TAB: QUESTIONS -->
+            <div id="admin-tab-questions" class="admin-panel hidden space-y-6">
+                <!-- AI Question / Exercise / Test Generator -->
+                <div class="bg-gradient-to-br from-indigo-50 via-violet-50 to-white rounded-2xl border border-indigo-200 p-5 space-y-3 shadow-sm">
+                    <div class="flex items-center justify-between flex-wrap gap-2">
+                        <h3 class="font-extrabold text-indigo-900 flex items-center gap-2">
+                            <i class="fa-solid fa-wand-magic-sparkles text-violet-600"></i>
+                            Trợ lý AI tạo Bài ôn tập / Bài kiểm tra tự động
+                        </h3>
+                        <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-violet-100 text-violet-700">AI Gemini</span>
+                    </div>
+                    <p class="text-xs text-slate-600">Nhập chủ đề bất kỳ, AI sẽ tự động soạn câu hỏi trắc nghiệm (4 đáp án + giải thích) và lưu thẳng vào hệ thống.</p>
+                    <div class="grid grid-cols-1 md:grid-cols-4 gap-3">
+                        <input id="ai-topic" type="text" placeholder="Chủ đề (VD: Từ vựng đồ ăn lớp 6, Thì quá khứ đơn...)" class="md:col-span-2 px-3 py-2 rounded-xl border border-indigo-200 bg-white text-sm focus:outline-none focus:border-indigo-500">
+                        <select id="ai-type" class="px-3 py-2 rounded-xl border border-indigo-200 bg-white text-sm focus:outline-none focus:border-indigo-500">
+                            <option value="vocab">Từ vựng (Vocabulary)</option>
+                            <option value="grammar">Ngữ pháp (Grammar)</option>
+                        </select>
+                        <input id="ai-count" type="number" value="5" min="1" max="15" placeholder="Số câu" class="px-3 py-2 rounded-xl border border-indigo-200 bg-white text-sm focus:outline-none focus:border-indigo-500">
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-3 items-center">
+                        <input id="ai-target-title" type="text" placeholder="Tên bài (bỏ trống sẽ tự đặt theo chủ đề)" class="md:col-span-2 px-3 py-2 rounded-xl border border-indigo-200 bg-white text-sm focus:outline-none focus:border-indigo-500">
+                        <select id="ai-target-mode" class="px-3 py-2 rounded-xl border border-indigo-200 bg-white text-sm focus:outline-none focus:border-indigo-500">
+                            <option value="exercise">Lưu thành Bài ôn tập</option>
+                            <option value="test">Lưu thành Bài kiểm tra</option>
+                        </select>
+                    </div>
+                    <button id="btn-ai-generate" onclick="window.generateWithAI()" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-700 hover:to-violet-700 text-white font-bold text-sm transition flex items-center gap-2">
+                        <i class="fa-solid fa-sparkles"></i>
+                        <span>Tạo câu hỏi bằng AI</span>
+                    </button>
+                </div>
+
+                <div class="bg-white rounded-2xl border border-slate-200 p-5 space-y-3">
+                    <h3 class="font-bold text-slate-800">Tạo Bài ôn tập mới (Revision Exercise)</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                        <select id="new-ex-type" class="px-3 py-2 rounded-xl border border-slate-300 text-sm">
+                            <option value="vocab">Ôn Từ vựng</option>
+                            <option value="grammar">Ôn Ngữ pháp</option>
+                        </select>
+                        <input id="new-ex-title" type="text" placeholder="Tên bài ôn (VD: Từ vựng Unit 1)" class="px-3 py-2 rounded-xl border border-slate-300 text-sm">
+                        <input id="new-ex-desc" type="text" placeholder="Mô tả ngắn" class="px-3 py-2 rounded-xl border border-slate-300 text-sm">
+                    </div>
+                    <button onclick="window.addRevisionExercise()" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm transition">
+                        <i class="fa-solid fa-plus mr-1"></i> Tạo bài ôn tập
+                    </button>
+                    <div id="admin-exercises-list" class="space-y-2 pt-2"></div>
+                </div>
+
+                <div class="bg-white rounded-2xl border border-slate-200 p-5 space-y-3">
+                    <h3 class="font-bold text-slate-800">Thêm câu hỏi ôn tập mới</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                        <select id="new-q-type" class="px-3 py-2 rounded-xl border border-slate-300 text-sm">
+                            <option value="vocab">Từ vựng (Vocabulary)</option>
+                            <option value="grammar">Ngữ pháp (Grammar)</option>
+                        </select>
+                        <select id="new-q-answer" class="px-3 py-2 rounded-xl border border-slate-300 text-sm">
+                            <option value="0">Đáp án đúng: A</option>
+                            <option value="1">Đáp án đúng: B</option>
+                            <option value="2">Đáp án đúng: C</option>
+                            <option value="3">Đáp án đúng: D</option>
+                        </select>
+                    </div>
+                    <input id="new-q-text" type="text" placeholder="Nội dung câu hỏi..." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <input id="new-q-opt0" type="text" placeholder="Lựa chọn A" class="px-3 py-2 rounded-xl border border-slate-300 text-sm">
+                        <input id="new-q-opt1" type="text" placeholder="Lựa chọn B" class="px-3 py-2 rounded-xl border border-slate-300 text-sm">
+                        <input id="new-q-opt2" type="text" placeholder="Lựa chọn C" class="px-3 py-2 rounded-xl border border-slate-300 text-sm">
+                        <input id="new-q-opt3" type="text" placeholder="Lựa chọn D" class="px-3 py-2 rounded-xl border border-slate-300 text-sm">
+                    </div>
+                    <input id="new-q-exp" type="text" placeholder="Giải thích ngắn (không bắt buộc)" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm">
+                    <button onclick="window.addPracticeQuestion()" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm transition">
+                        <i class="fa-solid fa-plus mr-1"></i> Lưu câu hỏi
+                    </button>
+                </div>
+
+                <div class="bg-white rounded-2xl border border-slate-200 p-5">
+                    <h3 class="font-bold text-slate-800 mb-3">Danh sách câu hỏi hiện có (<span id="admin-q-count">0</span>)</h3>
+                    <div id="admin-questions-list" class="space-y-2 max-h-[450px] overflow-y-auto pr-1"></div>
+                </div>
+            </div>
+
+            <!-- ADMIN TAB: TESTS -->
+            <div id="admin-tab-tests" class="admin-panel hidden space-y-6">
+                <div class="bg-white rounded-2xl border border-slate-200 p-5 space-y-3">
+                    <h3 class="font-bold text-slate-800">Tạo Bài kiểm tra mới</h3>
+                    <p class="text-xs text-slate-500">Bài kiểm tra mới sẽ tự động lấy câu hỏi ngẫu nhiên từ ngân hàng câu hỏi hiện có.</p>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                        <input id="new-test-title" type="text" placeholder="Tên bài kiểm tra (VD: Kiểm tra Unit 2)" class="px-3 py-2 rounded-xl border border-slate-300 text-sm">
+                        <input id="new-test-desc" type="text" placeholder="Mô tả ngắn" class="px-3 py-2 rounded-xl border border-slate-300 text-sm">
+                        <input id="new-test-count" type="number" value="5" min="1" max="20" placeholder="Số câu hỏi" class="px-3 py-2 rounded-xl border border-slate-300 text-sm">
+                    </div>
+                    <button onclick="window.addNewTest()" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm transition">
+                        <i class="fa-solid fa-plus mr-1"></i> Tạo bài kiểm tra
+                    </button>
+                </div>
+
+                <div class="bg-white rounded-2xl border border-slate-200 p-5">
+                    <h3 class="font-bold text-slate-800 mb-3">Danh sách Bài kiểm tra</h3>
+                    <div id="admin-tests-list" class="space-y-2"></div>
+                </div>
+            </div>
+
+            <!-- ADMIN TAB: STUDENTS -->
+            <div id="admin-tab-students" class="admin-panel hidden">
+                <div class="bg-white rounded-2xl border border-slate-200 p-5">
+                    <h3 class="font-bold text-slate-800 mb-3">Danh sách Học sinh & Điều chỉnh điểm</h3>
+                    <div id="admin-students-list" class="space-y-2"></div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- ==================== MODALS ==================== -->
+    <!-- Student Profile / Auth Modal -->
+    <div id="modal-profile" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl space-y-4 fade-in">
+            <div class="flex items-center justify-between">
+                <h3 class="font-extrabold text-lg text-slate-800">Tài khoản Học sinh</h3>
+                <button onclick="window.closeModal('modal-profile')" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark text-xl"></i></button>
+            </div>
+
+            <!-- Auth Tabs -->
+            <div class="flex bg-slate-100 p-1 rounded-xl gap-1">
+                <button id="auth-tab-login" onclick="window.switchAuthTab('login')" class="flex-1 py-2 rounded-lg text-xs font-bold bg-white text-indigo-600 shadow-sm transition">
+                    <i class="fa-solid fa-right-to-bracket mr-1"></i>Đăng nhập
+                </button>
+                <button id="auth-tab-register" onclick="window.switchAuthTab('register')" class="flex-1 py-2 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-800 transition">
+                    <i class="fa-solid fa-user-plus mr-1"></i>Tạo tài khoản
+                </button>
+            </div>
+
+            <!-- Login Form -->
+            <div id="auth-form-login" class="space-y-3">
+                <div>
+                    <label class="text-xs font-semibold text-slate-600 block mb-1">Tên thật hoặc Biệt danh</label>
+                    <input id="login-username" type="text" placeholder="Nhập tên thật hoặc biệt danh..." class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-indigo-500">
+                </div>
+                <div>
+                    <label class="text-xs font-semibold text-slate-600 block mb-1">Mật khẩu</label>
+                    <input id="login-password" type="password" placeholder="Nhập mật khẩu của bạn..." class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-indigo-500">
+                </div>
+                <button onclick="window.loginStudent()" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm transition">
+                    Đăng nhập vào học
+                </button>
+            </div>
+
+            <!-- Register Form -->
+            <div id="auth-form-register" class="hidden space-y-3">
+                <div>
+                    <label class="text-xs font-semibold text-slate-600 block mb-1">Tên thật (để Giáo viên nhận diện & phát quà)</label>
+                    <input id="reg-fullname" type="text" placeholder="VD: Nguyễn Minh Anh" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-indigo-500">
+                </div>
+                <div>
+                    <label class="text-xs font-semibold text-slate-600 block mb-1">Biệt danh hiển thị</label>
+                    <input id="reg-nickname" type="text" placeholder="VD: Mây Nhỏ / Alex" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-indigo-500">
+                </div>
+                <div>
+                    <label class="text-xs font-semibold text-slate-600 block mb-1">Mật khẩu riêng</label>
+                    <input id="reg-password" type="password" placeholder="Tạo mật khẩu dễ nhớ (tối thiểu 3 ký tự)" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-indigo-500">
+                </div>
+                <button onclick="window.registerStudent()" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm transition">
+                    Tạo tài khoản & Bắt đầu học
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Admin PIN Modal -->
+    <div id="modal-pin" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-xs w-full p-6 shadow-xl space-y-4 fade-in text-center">
+            <div class="w-12 h-12 rounded-full bg-violet-100 text-violet-600 flex items-center justify-center mx-auto text-xl">
+                <i class="fa-solid fa-lock"></i>
+            </div>
+            <div>
+                <h3 class="font-extrabold text-lg text-slate-800">Nhập mã PIN Giáo viên</h3>
+                <p class="text-xs text-slate-500">Vui lòng nhập mã bảo mật để truy cập trang quản trị</p>
+            </div>
+            <input id="input-admin-pin" type="password" placeholder="•••••" class="w-full px-4 py-2.5 text-center text-lg tracking-widest rounded-xl border border-slate-300 focus:outline-none focus:border-violet-500">
+            <div class="flex gap-2">
+                <button onclick="window.closeModal('modal-pin')" class="flex-1 py-2 rounded-xl bg-slate-100 text-slate-700 font-bold text-sm">Hủy</button>
+                <button onclick="window.verifyAdminPin()" class="flex-1 py-2 rounded-xl bg-violet-600 text-white font-bold text-sm hover:bg-violet-700">Xác nhận</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Message Toast / Modal -->
+    <div id="toast-box" class="hidden fixed bottom-5 right-5 z-50 bg-slate-900 text-white px-4 py-3 rounded-xl shadow-lg text-sm font-semibold flex items-center gap-2 fade-in">
+        <i id="toast-icon" class="fa-solid fa-circle-info text-amber-400"></i>
+        <span id="toast-message">Thông báo</span>
+    </div>
+
+    <!-- ==================== FIREBASE & APP SCRIPT ==================== -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // Default initial data
+        const DEFAULT_STATE = {
+            adminPin: "20328",
+            students: [
+                { id: "s1", name: "Minh Anh", fullName: "Nguyễn Minh Anh", nickname: "Minh Anh", password: "123", points: 4, practiceCount: 3 },
+                { id: "s2", name: "Gia Bảo", fullName: "Trần Gia Bảo", nickname: "Gia Bảo", password: "123", points: 10, practiceCount: 0 }
+            ],
+            rewards: [
+                { id: "r1", name: "Coca-Cola (30k)", category: "Nước ngọt", cost: 10, icon: "🥤" },
+                { id: "r2", name: "Pepsi (30k)", category: "Nước ngọt", cost: 10, icon: "🥤" },
+                { id: "r3", name: "Sting Dâu (30k)", category: "Nước ngọt", cost: 10, icon: "🍓" },
+                { id: "r4", name: "Trà Đào Cam Sả (30k)", category: "Nước ngọt", cost: 10, icon: "🍑" }
+            ],
+            questions: [
+                { id: "q1", type: "vocab", text: "Từ 'Beautiful' có nghĩa là gì?", options: ["Xinh đẹp", "Mạnh mẽ", "Thông minh", "Nhanh nhẹn"], answer: 0, exp: "Beautiful (adj): xinh đẹp." },
+                { id: "q2", type: "vocab", text: "Từ 'Library' có nghĩa là gì?", options: ["Nhà sách", "Thư viện", "Trường học", "Bệnh viện"], answer: 1, exp: "Library (n): thư viện." },
+                { id: "q3", type: "grammar", text: "She _____ to school every day.", options: ["go", "goes", "going", "went"], answer: 1, exp: "Chủ ngữ ngôi thứ 3 số ít 'She' ở thì hiện tại đơn thêm 'es'." },
+                { id: "q4", type: "grammar", text: "They _____ soccer yesterday afternoon.", options: ["play", "plays", "played", "playing"], answer: 2, exp: "'Yesterday' là dấu hiệu của thì quá khứ đơn." },
+                { id: "q5", type: "vocab", text: "Từ 'Breakfast' là bữa ăn nào?", options: ["Bữa trưa", "Bữa tối", "Bữa sáng", "Bữa xế"], answer: 2, exp: "Breakfast (n): bữa sáng." },
+                { id: "q6", type: "grammar", text: "I am interested _____ learning English.", options: ["on", "at", "in", "for"], answer: 2, exp: "Cấu trúc: be interested in + V-ing/N." }
+            ],
+            tests: [
+                { id: "t1", title: "Kiểm tra nhanh Unit 1", desc: "Tổng hợp từ vựng & thì hiện tại đơn (5 câu)", questionIds: ["q1", "q2", "q3", "q4", "q5"] }
+            ],
+            exercises: [
+                { id: "ex1", type: "vocab", title: "Từ vựng Unit 1 - Cơ bản", desc: "Ôn các từ vựng thông dụng hàng ngày", questionIds: ["q1", "q2", "q5"] },
+                { id: "ex2", type: "grammar", title: "Ngữ pháp - Thì Hiện tại & Quá khứ", desc: "Luyện tập thì và giới từ cơ bản", questionIds: ["q3", "q4", "q6"] }
+            ],
+            redemptions: []
+        };
+
+        let state = JSON.parse(JSON.stringify(DEFAULT_STATE));
+        let currentStudentId = "s1";
+        let practiceFilter = "all";
+        let activeExercise = null;
+        let currentPracticeIndex = 0;
+        let practiceAnswered = false;
+        let practiceCorrectCount = 0;
+        let autoNextTimer = null;
+        let practiceQuestionTimer = null;
+        let practiceTimeLeft = 10;
+        let activeTest = null;
+        let testAnswers = {};
+        let testTimerInterval = null;
+        let testTimeLeft = 0;
+        let isTeacherMode = false;
+
+        // Firebase variables
+        let db = null;
+        let auth = null;
+        let stateDocRef = null;
+        let currentUser = null;
+
+        // Toast Notification Helper
+        function showToast(msg, type = "info") {
+            const box = document.getElementById("toast-box");
+            const icon = document.getElementById("toast-icon");
+            const message = document.getElementById("toast-message");
+            message.textContent = msg;
+            icon.className = type === "success"
+                ? "fa-solid fa-circle-check text-emerald-400"
+                : type === "error"
+                    ? "fa-solid fa-circle-exclamation text-rose-400"
+                    : "fa-solid fa-circle-info text-amber-400";
+            box.classList.remove("hidden");
+            clearTimeout(window._toastTimer);
+            window._toastTimer = setTimeout(() => box.classList.add("hidden"), 3000);
+        }
+
+        function updateSyncStatus(online, text) {
+            const dot = document.getElementById("sync-dot");
+            const txt = document.getElementById("sync-text");
+            if (online) {
+                dot.className = "w-2 h-2 rounded-full bg-emerald-500 inline-block";
+                txt.textContent = text || "Đã đồng bộ trực tuyến";
+            } else {
+                dot.className = "w-2 h-2 rounded-full bg-amber-400 inline-block";
+                txt.textContent = text || "Chế độ cục bộ";
+            }
+        }
+
+        // Save state to Firestore
+        async function saveState() {
+            renderAll();
+            if (!stateDocRef || !currentUser) return;
+            try {
+                await setDoc(stateDocRef, state);
+            } catch (err) {
+                console.error("Save error:", err);
+                showToast("Không thể lưu lên đám mây, kiểm tra kết nối!", "error");
+            }
+        }
+
+        // Initialize Firebase
+        async function initFirebase() {
+            try {
+                const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+                if (typeof __firebase_config === 'undefined') {
+                    updateSyncStatus(false, "Chế độ offline");
+                    renderAll();
+                    return;
+                }
+                const firebaseConfig = JSON.parse(__firebase_config);
+                const app = initializeApp(firebaseConfig);
+                auth = getAuth(app);
+                db = getFirestore(app);
+
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    await signInWithCustomToken(auth, __initial_auth_token);
+                } else {
+                    await signInAnonymously(auth);
+                }
+                currentUser = auth.currentUser;
+
+                // 6 segments (even) for valid Firestore document path
+                stateDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'engreward_state', 'main');
+
+                onSnapshot(stateDocRef, (snap) => {
+                    if (snap.exists()) {
+                        state = snap.data();
+                        if (!state.students.find(s => s.id === currentStudentId) && state.students.length > 0) {
+                            currentStudentId = state.students[0].id;
+                        }
+                    } else {
+                        setDoc(stateDocRef, DEFAULT_STATE).catch(console.error);
+                    }
+                    updateSyncStatus(true, "Đã đồng bộ trực tuyến");
+                    renderAll();
+                }, (error) => {
+                    console.error("Snapshot error:", error);
+                    updateSyncStatus(false, "Lỗi đồng bộ");
+                    renderAll();
+                });
+            } catch (err) {
+                console.error("Firebase init error:", err);
+                updateSyncStatus(false, "Chế độ offline");
+                renderAll();
+            }
+        }
+
+        // Helper: get current student
+        function getCurrentStudent() {
+            let s = state.students.find(x => x.id === currentStudentId);
+            if (!s && state.students.length > 0) {
+                s = state.students[0];
+                currentStudentId = s.id;
+            }
+            return s || { id: "temp", name: "Học sinh", fullName: "Học sinh", nickname: "Học sinh", points: 0, practiceCount: 0 };
+        }
+        // ==================== STUDENT PROFILE & AUTH ====================
+        function openProfileModal() {
+            switchAuthTab("login");
+            document.getElementById("modal-profile").classList.remove("hidden");
+        }
+
+        function switchAuthTab(tab) {
+            const isLogin = tab === "login";
+            document.getElementById("auth-form-login").classList.toggle("hidden", !isLogin);
+            document.getElementById("auth-form-register").classList.toggle("hidden", isLogin);
+            document.getElementById("auth-tab-login").className = isLogin
+                ? "flex-1 py-2 rounded-lg text-xs font-bold bg-white text-indigo-600 shadow-sm transition"
+                : "flex-1 py-2 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-800 transition";
+            document.getElementById("auth-tab-register").className = !isLogin
+                ? "flex-1 py-2 rounded-lg text-xs font-bold bg-white text-emerald-600 shadow-sm transition"
+                : "flex-1 py-2 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-800 transition";
+        }
+
+        function closeModal(id) {
+            document.getElementById(id).classList.add("hidden");
+        }
+
+        function loginStudent() {
+            const userInput = document.getElementById("login-username").value.trim().toLowerCase();
+            const passInput = document.getElementById("login-password").value;
+            if (!userInput || !passInput) {
+                return showToast("Vui lòng nhập đầy đủ tên/biệt danh và mật khẩu!", "error");
+            }
+            const found = state.students.find(s =>
+                ((s.fullName || s.name || "").toLowerCase() === userInput ||
+                 (s.nickname || s.name || "").toLowerCase() === userInput)
+            );
+            if (!found) {
+                return showToast("Không tìm thấy tài khoản này! Bạn hãy tạo tài khoản mới nhé.", "error");
+            }
+            if ((found.password || "123") !== passInput) {
+                return showToast("Mật khẩu không chính xác!", "error");
+            }
+            currentStudentId = found.id;
+            document.getElementById("login-username").value = "";
+            document.getElementById("login-password").value = "";
+            closeModal("modal-profile");
+            renderAll();
+            showToast(`Đăng nhập thành công! Chào ${found.nickname || found.name}!`, "success");
+        }
+
+        function registerStudent() {
+            const fullName = document.getElementById("reg-fullname").value.trim();
+            const nickname = document.getElementById("reg-nickname").value.trim();
+            const password = document.getElementById("reg-password").value;
+
+            if (!fullName || !nickname || !password) {
+                return showToast("Vui lòng điền đầy đủ Tên thật, Biệt danh và Mật khẩu!", "error");
+            }
+            if (password.length < 3) {
+                return showToast("Mật khẩu cần tối thiểu 3 ký tự!", "error");
+            }
+            const duplicate = state.students.find(s =>
+                (s.nickname || s.name || "").toLowerCase() === nickname.toLowerCase()
+            );
+            if (duplicate) {
+                return showToast("Biệt danh này đã có người dùng, vui lòng chọn biệt danh khác!", "error");
+            }
+
+            const newS = {
+                id: "s" + Date.now(),
+                name: nickname,
+                fullName,
+                nickname,
+                password,
+                points: 0,
+                practiceCount: 0,
+                completedExercises: []
+            };
+            state.students.push(newS);
+            currentStudentId = newS.id;
+            saveState();
+
+            document.getElementById("reg-fullname").value = "";
+            document.getElementById("reg-nickname").value = "";
+            document.getElementById("reg-password").value = "";
+            closeModal("modal-profile");
+            renderAll();
+            showToast(`Tạo tài khoản thành công! Xin chào ${nickname}!`, "success");
+        }
+
+        function selectStudent(id) {
+            currentStudentId = id;
+            closeModal("modal-profile");
+            renderAll();
+            showToast("Đã chuyển sang học sinh: " + (getCurrentStudent().nickname || getCurrentStudent().name), "success");
+        }
+
+        function switchTab(tab) {
+            const sections = ["home", "practice", "tests", "store"];
+            sections.forEach(s => {
+                const el = document.getElementById("tab-" + s);
+                if (el) el.classList.toggle("hidden", s !== tab);
+            });
+            document.querySelectorAll(".nav-tab").forEach(btn => {
+                const active = btn.dataset.tab === tab;
+                btn.className = active
+                    ? "nav-tab px-4 py-2 rounded-xl text-sm font-semibold whitespace-nowrap transition bg-indigo-600 text-white shadow-sm"
+                    : "nav-tab px-4 py-2 rounded-xl text-sm font-semibold whitespace-nowrap transition text-slate-600 hover:bg-slate-100";
+            });
+            if (tab === "practice") renderPractice();
+            if (tab === "tests") renderTests();
+            if (tab === "store") renderStore();
+        }
+
+        function startPracticeMode(mode) {
+            filterPractice(mode);
+            switchTab("practice");
+        }
+
+        function toggleRoleMode() {
+            if (isTeacherMode) {
+                switchToStudentMode();
+            } else {
+                document.getElementById("input-admin-pin").value = "";
+                document.getElementById("modal-pin").classList.remove("hidden");
+            }
+        }
+
+        function verifyAdminPin() {
+            const pin = document.getElementById("input-admin-pin").value.trim();
+            if (pin === "20328") {
+                isTeacherMode = true;
+                closeModal("modal-pin");
+                document.getElementById("student-view").classList.add("hidden");
+                document.getElementById("student-nav").classList.add("hidden");
+                document.getElementById("admin-view").classList.remove("hidden");
+                renderAdmin();
+                showToast("Chào mừng Giáo viên!", "success");
+            } else {
+                showToast("Sai mã PIN Giáo viên!", "error");
+            }
+        }
+
+        function switchToStudentMode() {
+            isTeacherMode = false;
+            document.getElementById("admin-view").classList.add("hidden");
+            document.getElementById("student-view").classList.remove("hidden");
+            document.getElementById("student-nav").classList.remove("hidden");
+            renderAll();
+        }
+
+        function switchAdminTab(tab) {
+            document.querySelectorAll(".admin-panel").forEach(p => p.classList.add("hidden"));
+            document.getElementById("admin-tab-" + tab).classList.remove("hidden");
+            document.querySelectorAll(".admin-tab-btn").forEach(b => {
+                const active = b.dataset.admintab === tab;
+                b.className = active
+                    ? "admin-tab-btn px-4 py-2 rounded-xl text-sm font-bold bg-indigo-600 text-white transition"
+                    : "admin-tab-btn px-4 py-2 rounded-xl text-sm font-bold bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 transition";
+            });
+            renderAdmin();
+        }
+
+        // ==================== PRACTICE LOGIC ====================
+        function getFilteredQuestions() {
+            if (practiceFilter === "all") return state.questions;
+            return state.questions.filter(q => q.type === practiceFilter);
+        }
+
+        function filterPractice(mode) {
+            practiceFilter = mode;
+            activeExercise = null;
+            currentPracticeIndex = 0;
+            practiceAnswered = false;
+            document.querySelectorAll(".practice-filter-btn").forEach(btn => {
+                const active = btn.dataset.filter === mode;
+                btn.className = active
+                    ? "practice-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-indigo-600 text-white transition"
+                    : "practice-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:bg-slate-100 transition";
+            });
+            renderPractice();
+        }
+
+        function openPracticeExercise(exId) {
+            const ex = (state.exercises || []).find(x => x.id === exId);
+            if (!ex) return;
+            activeExercise = ex;
+            currentPracticeIndex = 0;
+            practiceAnswered = false;
+            practiceCorrectCount = 0;
+            renderPractice();
+        }
+
+        function closePracticeExercise() {
+            clearTimeout(autoNextTimer);
+            clearInterval(practiceQuestionTimer);
+            activeExercise = null;
+            currentPracticeIndex = 0;
+            practiceAnswered = false;
+            practiceCorrectCount = 0;
+            renderPractice();
+        }
+
+        function startPracticeQuestionTimer() {
+            clearInterval(practiceQuestionTimer);
+            practiceTimeLeft = 10;
+            const updateUI = () => {
+                const badge = document.getElementById("practice-timer-badge");
+                const txt = document.getElementById("practice-timer-text");
+                const bar = document.getElementById("practice-timer-bar");
+                if (txt) txt.textContent = `${practiceTimeLeft}s`;
+                if (bar) {
+                    bar.style.width = `${(practiceTimeLeft / 10) * 100}%`;
+                    bar.className = practiceTimeLeft <= 3
+                        ? "h-1.5 rounded-full bg-rose-500 transition-all duration-1000 linear"
+                        : "h-1.5 rounded-full bg-indigo-500 transition-all duration-1000 linear";
+                }
+                if (badge) {
+                    badge.className = practiceTimeLeft <= 3
+                        ? "flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-extrabold bg-rose-100 text-rose-700 animate-pulse"
+                        : "flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-extrabold bg-indigo-100 text-indigo-700";
+                }
+            };
+            updateUI();
+            practiceQuestionTimer = setInterval(() => {
+                practiceTimeLeft--;
+                if (practiceTimeLeft <= 0) {
+                    clearInterval(practiceQuestionTimer);
+                    practiceTimeLeft = 0;
+                    updateUI();
+                    handlePracticeTimeout();
+                } else {
+                    updateUI();
+                }
+            }, 1000);
+        }
+
+        function handlePracticeTimeout() {
+            if (practiceAnswered || !activeExercise) return;
+            practiceAnswered = true;
+            clearTimeout(autoNextTimer);
+
+            const list = (activeExercise.questionIds || []).map(id => state.questions.find(q => q.id === id)).filter(Boolean);
+            const q = list[currentPracticeIndex];
+            const labels = ["A", "B", "C", "D"];
+
+            q.options.forEach((opt, i) => {
+                const btn = document.getElementById("popt-" + i);
+                if (!btn) return;
+                btn.disabled = true;
+                if (i === q.answer) {
+                    btn.className = "text-left p-3.5 rounded-xl border-2 border-emerald-500 bg-emerald-50 font-bold text-sm flex items-center justify-between gap-3 text-emerald-800";
+                    btn.innerHTML = `<div class="flex items-center gap-3"><span class="w-7 h-7 rounded-lg bg-emerald-600 text-white flex items-center justify-center font-bold">${labels[i]}</span><span>${opt}</span></div><i class="fa-solid fa-circle-check text-emerald-600 text-lg shrink-0"></i>`;
+                } else {
+                    btn.className = "text-left p-3.5 rounded-xl border border-slate-200 bg-slate-50 opacity-60 font-medium text-sm flex items-center gap-3 text-slate-500 cursor-not-allowed";
+                }
+            });
+
+            const fb = document.getElementById("practice-feedback");
+            fb.classList.remove("hidden");
+            fb.className = "p-4 rounded-xl text-sm bg-rose-50 text-rose-800 border border-rose-200 flex items-start gap-2.5";
+            fb.innerHTML = `<i class="fa-solid fa-clock text-rose-600 text-lg mt-0.5"></i><div><strong>Hết thời gian (10s)!</strong> Đáp án đúng là <strong>${labels[q.answer]}. ${q.options[q.answer]}</strong>. ${q.exp || ''}</div>`;
+
+            const isLast = currentPracticeIndex >= list.length - 1;
+            const nextBtn = document.getElementById("btn-next-practice");
+            if (isLast) {
+                window._justEarnedPracticePoint = false;
+                autoNextTimer = setTimeout(() => nextPractice(), 800);
+                return;
+            }
+            if (nextBtn) nextBtn.classList.remove("hidden");
+            autoNextTimer = setTimeout(() => nextPractice(), 2000);
+        }
+
+        function renderPractice() {
+            const student = getCurrentStudent();
+            document.getElementById("practice-points").textContent = student.points;
+            document.getElementById("practice-counter-text").textContent = `${student.practiceCount || 0} / 10 câu`;
+            document.getElementById("practice-progress-bar").style.width = `${((student.practiceCount || 0) / 10) * 100}%`;
+
+            const listView = document.getElementById("practice-list-view");
+            const runnerView = document.getElementById("practice-runner-view");
+
+            if (!activeExercise) {
+                listView.classList.remove("hidden");
+                runnerView.classList.add("hidden");
+                const exList = (state.exercises || []).filter(ex => practiceFilter === "all" || ex.type === practiceFilter);
+                if (exList.length === 0) {
+                    listView.innerHTML = `<p class="text-slate-500 text-sm col-span-full bg-white rounded-2xl border border-slate-200 p-6 text-center">Chưa có bài ôn tập nào trong mục này. Nhờ Giáo viên thêm nhé!</p>`;
+                    return;
+                }
+                listView.innerHTML = exList.map(ex => {
+                    const count = (ex.questionIds || []).length;
+                    const alreadyRewarded = (student.completedExercises || []).includes(ex.id);
+                    return `
+                        <div class="bg-white rounded-2xl border border-slate-200 p-5 flex flex-col justify-between gap-4 hover:shadow-md transition">
+                            <div>
+                                <div class="flex items-center justify-between mb-2">
+                                    <span class="px-2.5 py-1 rounded-full text-xs font-bold ${ex.type === 'vocab' ? 'bg-blue-100 text-blue-700' : 'bg-emerald-100 text-emerald-700'}">
+                                        ${ex.type === 'vocab' ? 'Từ vựng' : 'Ngữ pháp'}
+                                    </span>
+                                    <span class="text-xs text-slate-400 font-semibold">${count} câu hỏi</span>
+                                </div>
+                                <h3 class="font-bold text-slate-800 text-base">${ex.title}</h3>
+                                <p class="text-xs text-slate-500 mt-1">${ex.desc || ''}</p>
+                                ${alreadyRewarded ? `<span class="inline-block mt-2 px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 text-[11px] font-bold"><i class="fa-solid fa-check mr-1"></i>Đã nhận +1 điểm</span>` : ''}
+                            </div>
+                            <button onclick="window.openPracticeExercise('${ex.id}')" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm transition">
+                                ${alreadyRewarded ? 'Làm lại (Không cộng điểm)' : 'Bắt đầu ôn tập'}
+                            </button>
+                        </div>
+                    `;
+                }).join("");
+                return;
+            }
+
+            listView.classList.add("hidden");
+            runnerView.classList.remove("hidden");
+            document.getElementById("practice-runner-title").textContent = activeExercise.title;
+            document.getElementById("practice-runner-desc").textContent = activeExercise.desc || "";
+
+            const list = (activeExercise.questionIds || []).map(id => state.questions.find(q => q.id === id)).filter(Boolean);
+            const container = document.getElementById("practice-container");
+            if (list.length === 0) {
+                container.innerHTML = `<p class="text-center text-slate-500 py-8">Bài ôn tập này chưa có câu hỏi nào.</p>`;
+                return;
+            }
+
+            // Màn hình hoàn thành bài ôn tập
+            if (currentPracticeIndex >= list.length) {
+                const isPerfect = practiceCorrectCount === list.length;
+                const score = Math.round((practiceCorrectCount / list.length) * 100) / 10;
+                const alreadyRewarded = (student.completedExercises || []).includes(activeExercise.id);
+                const gotPointThisTime = isPerfect && window._justEarnedPracticePoint;
+                container.innerHTML = `
+                    <div class="text-center py-8 space-y-4 fade-in">
+                        <div class="w-20 h-20 rounded-full mx-auto flex items-center justify-center text-4xl ${isPerfect ? 'bg-emerald-100 text-emerald-600' : 'bg-amber-100 text-amber-600'}">
+                            <i class="fa-solid ${isPerfect ? 'fa-trophy' : 'fa-rotate-right'}"></i>
+                        </div>
+                        <h3 class="text-2xl font-extrabold text-slate-800">
+                            Bạn đã làm xong!
+                        </h3>
+                        <p class="text-slate-600 text-base">
+                            Điểm của bạn: <strong class="${isPerfect ? 'text-emerald-600' : 'text-rose-600'} text-xl">${score} / 10</strong> (${practiceCorrectCount}/${list.length} câu đúng)
+                        </p>
+                        ${gotPointThisTime ? `
+                            <div class="inline-block bg-emerald-50 border border-emerald-200 text-emerald-800 px-5 py-3 rounded-2xl font-bold text-sm">
+                                🎉 Bạn đã nhận được 1 điểm thưởng
+                            </div>
+                        ` : (isPerfect && alreadyRewarded ? `
+                            <div class="inline-block bg-slate-100 border border-slate-200 text-slate-700 px-5 py-3 rounded-2xl font-medium text-sm">
+                                Bạn đã hoàn thành xuất sắc! (Bài này đã nhận thưởng trước đó nên lần làm lại sẽ không cộng thêm điểm).
+                            </div>
+                        ` : `
+                            <div class="inline-block bg-amber-50 border border-amber-200 text-amber-800 px-5 py-3 rounded-2xl font-medium text-sm">
+                                Bạn cần làm <strong>đúng hết (${list.length}/${list.length})</strong> để nhận <strong>1 điểm thưởng</strong>. Hãy thử lại nhé!
+                            </div>
+                        `)}
+                        <div class="flex flex-wrap justify-center gap-3 pt-4">
+                            <button onclick="window.openPracticeExercise('${activeExercise.id}')" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm transition">
+                                <i class="fa-solid fa-rotate-right mr-1.5"></i> Làm lại bài
+                            </button>
+                            <button onclick="window.closePracticeExercise()" class="px-5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm transition">
+                                <i class="fa-solid fa-list mr-1.5"></i> Về danh sách bài
+                            </button>
+                        </div>
+                    </div>
+                `;
+                return;
+            }
+
+            const q = list[currentPracticeIndex];
+            const labels = ["A", "B", "C", "D"];
+            container.innerHTML = `
+                <div class="space-y-4">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="px-3 py-1 rounded-full text-xs font-bold ${q.type === 'vocab' ? 'bg-blue-100 text-blue-700' : 'bg-emerald-100 text-emerald-700'}">
+                            ${q.type === 'vocab' ? 'Từ vựng' : 'Ngữ pháp'}
+                        </span>
+                        <div class="flex items-center gap-3">
+                            <span id="practice-timer-badge" class="flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-extrabold bg-indigo-100 text-indigo-700">
+                                <i class="fa-solid fa-clock"></i>
+                                <span id="practice-timer-text">10s</span>
+                            </span>
+                            <span class="text-xs text-slate-400 font-semibold">Câu ${currentPracticeIndex + 1} / ${list.length}</span>
+                        </div>
+                    </div>
+                    <div class="w-full bg-slate-100 h-1.5 rounded-full overflow-hidden">
+                        <div id="practice-timer-bar" class="h-1.5 rounded-full bg-indigo-500 transition-all duration-1000 linear" style="width: 100%"></div>
+                    </div>
+                    <h3 class="text-lg font-bold text-slate-800">${q.text}</h3>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        ${q.options.map((opt, idx) => `
+                            <button id="popt-${idx}" onclick="window.answerPractice(${idx})" class="text-left p-3.5 rounded-xl border border-slate-200 hover:border-indigo-400 hover:bg-indigo-50 transition font-medium text-sm flex items-center gap-3">
+                                <span class="w-7 h-7 rounded-lg bg-slate-100 flex items-center justify-center font-bold text-slate-700">${labels[idx]}</span>
+                                <span>${opt}</span>
+                            </button>
+                        `).join("")}
+                    </div>
+                    <div id="practice-feedback" class="hidden p-4 rounded-xl text-sm"></div>
+                    <div class="flex justify-end">
+                        <button id="btn-next-practice" onclick="window.nextPractice()" class="hidden px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm transition">
+                            Câu tiếp theo <i class="fa-solid fa-arrow-right ml-1"></i>
+                        </button>
+                    </div>
+                </div>
+            `;
+            startPracticeQuestionTimer();
+        }
+
+        function answerPractice(idx) {
+            if (practiceAnswered || !activeExercise) return;
+            practiceAnswered = true;
+            clearInterval(practiceQuestionTimer);
+            clearTimeout(autoNextTimer);
+
+            const list = (activeExercise.questionIds || []).map(id => state.questions.find(q => q.id === id)).filter(Boolean);
+            const q = list[currentPracticeIndex];
+            const isCorrect = idx === q.answer;
+            if (isCorrect) practiceCorrectCount++;
+            const labels = ["A", "B", "C", "D"];
+
+            // Nhận diện đúng/sai trực quan & khóa các nút đáp án
+            q.options.forEach((opt, i) => {
+                const btn = document.getElementById("popt-" + i);
+                if (!btn) return;
+                btn.disabled = true;
+                if (i === q.answer) {
+                    btn.className = "text-left p-3.5 rounded-xl border-2 border-emerald-500 bg-emerald-50 font-bold text-sm flex items-center justify-between gap-3 text-emerald-800";
+                    btn.innerHTML = `<div class="flex items-center gap-3"><span class="w-7 h-7 rounded-lg bg-emerald-600 text-white flex items-center justify-center font-bold">${labels[i]}</span><span>${opt}</span></div><i class="fa-solid fa-circle-check text-emerald-600 text-lg shrink-0"></i>`;
+                } else if (i === idx && !isCorrect) {
+                    btn.className = "text-left p-3.5 rounded-xl border-2 border-rose-500 bg-rose-50 font-medium text-sm flex items-center justify-between gap-3 text-rose-800";
+                    btn.innerHTML = `<div class="flex items-center gap-3"><span class="w-7 h-7 rounded-lg bg-rose-600 text-white flex items-center justify-center font-bold">${labels[i]}</span><span>${opt}</span></div><i class="fa-solid fa-circle-xmark text-rose-600 text-lg shrink-0"></i>`;
+                } else {
+                    btn.className = "text-left p-3.5 rounded-xl border border-slate-200 bg-slate-50 opacity-60 font-medium text-sm flex items-center gap-3 text-slate-500 cursor-not-allowed";
+                }
+            });
+
+            const fb = document.getElementById("practice-feedback");
+            fb.classList.remove("hidden");
+            fb.className = isCorrect
+                ? "p-4 rounded-xl text-sm bg-emerald-50 text-emerald-800 border border-emerald-200 flex items-start gap-2.5"
+                : "p-4 rounded-xl text-sm bg-rose-50 text-rose-800 border border-rose-200 flex items-start gap-2.5";
+            fb.innerHTML = isCorrect
+                ? `<i class="fa-solid fa-circle-check text-emerald-600 text-lg mt-0.5"></i><div><strong>Chính xác!</strong> ${q.exp || ''}</div>`
+                : `<i class="fa-solid fa-circle-xmark text-rose-600 text-lg mt-0.5"></i><div><strong>Chưa đúng!</strong> Đáp án đúng là <strong>${labels[q.answer]}. ${q.options[q.answer]}</strong>. ${q.exp || ''}</div>`;
+
+            const isLast = currentPracticeIndex >= list.length - 1;
+            const nextBtn = document.getElementById("btn-next-practice");
+            const autoNextEnabled = true;
+
+            // Nếu là câu cuối thì cộng điểm (chỉ 1 lần duy nhất nếu đúng hết) và chuyển ngay sang màn hình "Bạn đã làm xong!"
+            if (isLast) {
+                window._justEarnedPracticePoint = false;
+                if (practiceCorrectCount === list.length) {
+                    const s = getCurrentStudent();
+                    if (!s.completedExercises) s.completedExercises = [];
+                    if (!s.completedExercises.includes(activeExercise.id)) {
+                        s.points = (s.points || 0) + 1;
+                        s.completedExercises.push(activeExercise.id);
+                        s.practiceCount = 0;
+                        window._justEarnedPracticePoint = true;
+                        saveState();
+                        showToast("Bạn đã nhận được 1 điểm thưởng!", "success");
+                    }
+                }
+                autoNextTimer = setTimeout(() => {
+                    nextPractice();
+                }, 400);
+                return;
+            }
+
+            if (nextBtn) nextBtn.classList.remove("hidden");
+
+            // Tự động chuyển câu sau 2 giây nếu đang bật
+            if (autoNextEnabled) {
+                autoNextTimer = setTimeout(() => {
+                    nextPractice();
+                }, 2000);
+            }
+        }
+
+        function nextPractice() {
+            clearInterval(practiceQuestionTimer);
+            clearTimeout(autoNextTimer);
+            currentPracticeIndex++;
+            practiceAnswered = false;
+            renderPractice();
+        }
+
+        // ==================== TESTS LOGIC ====================
+        function formatSeconds(sec) {
+            const m = Math.floor(sec / 60);
+            const s = sec % 60;
+            return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+        }
+
+        function renderTests() {
+            const listView = document.getElementById("tests-list-view");
+            const runnerView = document.getElementById("test-runner-view");
+            if (!listView || !runnerView) return;
+
+            if (activeTest) {
+                listView.classList.add("hidden");
+                runnerView.classList.remove("hidden");
+                return;
+            }
+
+            listView.classList.remove("hidden");
+            runnerView.classList.add("hidden");
+
+            const grid = document.getElementById("tests-grid");
+            if (!grid) return;
+
+            if (!state.tests || state.tests.length === 0) {
+                grid.innerHTML = `<p class="text-slate-500 text-sm col-span-full bg-white rounded-2xl border border-slate-200 p-6 text-center">Chưa có bài kiểm tra nào. Nhờ Giáo viên tạo thêm nhé!</p>`;
+                return;
+            }
+
+            grid.innerHTML = state.tests.map(t => {
+                const count = (t.questionIds || []).length;
+                return `
+                    <div class="bg-white rounded-2xl border border-slate-200 p-5 flex flex-col justify-between gap-4 hover:shadow-md transition">
+                        <div>
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-700">
+                                    <i class="fa-solid fa-file-signature mr-1"></i>Kiểm tra
+                                </span>
+                                <span class="text-xs text-slate-400 font-semibold">${count} câu • ${formatSeconds(count * 10)}</span>
+                            </div>
+                            <h3 class="font-bold text-slate-800 text-base">${t.title}</h3>
+                            <p class="text-xs text-slate-500 mt-1">${t.desc || ''}</p>
+                        </div>
+                        <button onclick="window.startTest('${t.id}')" class="w-full py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-sm transition">
+                            Bắt đầu làm bài
+                        </button>
+                    </div>
+                `;
+            }).join("");
+        }
+
+        function startTestTimer(totalSeconds) {
+            clearInterval(testTimerInterval);
+            testTimeLeft = totalSeconds;
+            const updateUI = () => {
+                const badge = document.getElementById("test-timer-badge");
+                const txt = document.getElementById("test-timer-text");
+                if (txt) txt.textContent = formatSeconds(testTimeLeft);
+                if (badge) {
+                    badge.className = testTimeLeft <= 10
+                        ? "flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-rose-100 border border-rose-300 text-rose-700 font-extrabold text-sm animate-pulse"
+                        : "flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-amber-50 border border-amber-200 text-amber-700 font-extrabold text-sm";
+                }
+            };
+            updateUI();
+            testTimerInterval = setInterval(() => {
+                testTimeLeft--;
+                if (testTimeLeft <= 0) {
+                    clearInterval(testTimerInterval);
+                    testTimeLeft = 0;
+                    updateUI();
+                    showToast("Hết thời gian làm bài! Hệ thống tự động nộp bài.", "error");
+                    submitTest();
+                } else {
+                    updateUI();
+                }
+            }, 1000);
+        }
+
+        function startTest(testId) {
+            const t = state.tests.find(x => x.id === testId);
+            if (!t) return;
+            activeTest = t;
+            testAnswers = {};
+
+            document.getElementById("runner-test-title").textContent = t.title;
+            document.getElementById("runner-test-desc").textContent = t.desc || "";
+
+            const labels = ["A", "B", "C", "D"];
+            const qs = t.questionIds.map(id => state.questions.find(q => q.id === id)).filter(Boolean);
+            document.getElementById("runner-questions").innerHTML = qs.map((q, idx) => `
+                <div class="bg-white rounded-2xl border border-slate-200 p-5 space-y-3">
+                    <h4 class="font-bold text-slate-800 text-sm sm:text-base">Câu ${idx + 1}: ${q.text}</h4>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        ${q.options.map((opt, oIdx) => `
+                            <label class="flex items-center gap-2.5 p-3 rounded-xl bg-white border border-slate-200 cursor-pointer hover:border-indigo-400 transition text-sm">
+                                <input type="radio" name="tq-${q.id}" value="${oIdx}" onchange="window.setTestAnswer('${q.id}', ${oIdx})" class="accent-indigo-600 w-4 h-4">
+                                <span><strong>${labels[oIdx]}.</strong> ${opt}</span>
+                            </label>
+                        `).join("")}
+                    </div>
+                </div>
+            `).join("");
+
+            startTestTimer(qs.length * 10);
+            renderTests();
+        }
+
+        function setTestAnswer(qId, oIdx) {
+            testAnswers[qId] = oIdx;
+        }
+
+        function cancelTest() {
+            clearInterval(testTimerInterval);
+            activeTest = null;
+            testAnswers = {};
+            renderTests();
+        }
+
+        function submitTest() {
+            clearInterval(testTimerInterval);
+            if (!activeTest) return;
+            const qs = activeTest.questionIds.map(id => state.questions.find(q => q.id === id)).filter(Boolean);
+            if (qs.length === 0) return;
+
+            let correct = 0;
+            qs.forEach(q => {
+                if (testAnswers[q.id] === q.answer) correct++;
+            });
+            const score = Math.round((correct / qs.length) * 100) / 10;
+            const passed = score >= 8;
+
+            if (passed) {
+                const s = getCurrentStudent();
+                s.points = (s.points || 0) + 2;
+                saveState();
+                showToast(`Bạn đạt ${score}/10 điểm! Xuất sắc nhận +2 điểm thưởng!`, "success");
+            } else {
+                showToast(`Bạn đạt ${score}/10 điểm. Cần ≥ 8.0 để nhận +2 điểm nhé!`, "info");
+            }
+
+            // Hiển thị màn hình hoàn thành bài kiểm tra
+            document.getElementById("runner-questions").innerHTML = `
+                <div class="bg-white rounded-2xl border border-slate-200 p-8 text-center space-y-4 fade-in">
+                    <div class="w-20 h-20 rounded-full mx-auto flex items-center justify-center text-4xl ${passed ? 'bg-emerald-100 text-emerald-600' : 'bg-amber-100 text-amber-600'}">
+                        <i class="fa-solid ${passed ? 'fa-award' : 'fa-clipboard-check'}"></i>
+                    </div>
+                    <h3 class="text-2xl font-extrabold text-slate-800">Bạn đã làm xong bài kiểm tra!</h3>
+                    <p class="text-slate-600 text-base">
+                        Kết quả: <strong class="${passed ? 'text-emerald-600' : 'text-amber-600'} text-xl">${score} / 10 điểm</strong> (${correct}/${qs.length} câu đúng)
+                    </p>
+                    ${passed ? `
+                        <div class="inline-block bg-emerald-50 border border-emerald-200 text-emerald-800 px-5 py-3 rounded-2xl font-bold text-sm">
+                            🎉 Đạt yêu cầu (≥ 8.0)! Bạn được cộng <span class="text-emerald-600 text-lg">+2 điểm</span> thưởng!
+                        </div>
+                    ` : `
+                        <div class="inline-block bg-amber-50 border border-amber-200 text-amber-800 px-5 py-3 rounded-2xl font-medium text-sm">
+                            Bạn cần đạt từ <strong>8.0/10 điểm</strong> trở lên để nhận <strong>+2 điểm thưởng</strong>.
+                        </div>
+                    `}
+                    <div class="flex justify-center pt-3">
+                        <button onclick="window.cancelTest()" class="px-6 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm transition">
+                            <i class="fa-solid fa-list mr-1.5"></i> Về danh sách bài kiểm tra
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+        // ==================== STORE LOGIC ====================
+        function renderStore() {
+            const student = getCurrentStudent();
+            document.getElementById("store-points").textContent = student.points;
+
+            const grid = document.getElementById("rewards-grid");
+            grid.innerHTML = state.rewards.map(r => `
+                <div class="bg-white rounded-2xl border border-slate-200 p-5 flex flex-col items-center text-center gap-3 hover:shadow-md transition">
+                    <div class="text-5xl">${r.icon || "🎁"}</div>
+                    <div>
+                        <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">${r.category}</span>
+                        <h3 class="font-bold text-slate-800 mt-1">${r.name}</h3>
+                    </div>
+                    <div class="text-amber-600 font-extrabold text-sm">
+                        <i class="fa-solid fa-star text-amber-400 mr-1"></i>${r.cost} điểm
+                    </div>
+                    <button onclick="window.redeemReward('${r.id}')" class="w-full py-2 rounded-xl font-bold text-sm transition ${student.points >= r.cost ? 'bg-amber-500 hover:bg-amber-600 text-white' : 'bg-slate-100 text-slate-400 cursor-not-allowed'}">
+                        ${student.points >= r.cost ? 'Đổi ngay' : 'Chưa đủ điểm'}
+                    </button>
+                </div>
+            `).join("");
+
+            const myRedemptions = state.redemptions.filter(rd => rd.studentId === student.id).reverse();
+            const histEl = document.getElementById("student-redemptions");
+            if (myRedemptions.length === 0) {
+                histEl.innerHTML = `<p class="text-slate-400 text-xs">Bạn chưa đổi quà nào.</p>`;
+            } else {
+                histEl.innerHTML = myRedemptions.map(rd => `
+                    <div class="flex items-center justify-between p-3 rounded-xl bg-slate-50 border border-slate-100">
+                        <div>
+                            <span class="font-bold text-slate-800">${rd.rewardName}</span>
+                            <span class="text-xs text-slate-400 block">${rd.date}</span>
+                        </div>
+                        <span class="px-2.5 py-1 rounded-full text-xs font-bold ${rd.status === 'done' ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700'}">
+                            ${rd.status === 'done' ? 'Đã nhận quà' : 'Chờ Giáo viên phát'}
+                        </span>
+                    </div>
+                `).join("");
+            }
+        }
+
+        function redeemReward(rewardId) {
+            const student = getCurrentStudent();
+            const reward = state.rewards.find(r => r.id === rewardId);
+            if (!reward) return;
+            if (student.points < reward.cost) {
+                return showToast("Bạn chưa đủ điểm để đổi món này!", "error");
+            }
+            student.points -= reward.cost;
+            state.redemptions.push({
+                id: "rd" + Date.now(),
+                studentId: student.id,
+                studentName: student.name,
+                rewardName: reward.name,
+                date: new Date().toLocaleString("vi-VN"),
+                status: "pending"
+            });
+            saveState();
+            showToast(`Đổi thành công ${reward.name}! Hãy báo Giáo viên nhận quà nhé.`, "success");
+        }
+
+        // ==================== ADMIN FUNCTIONS ====================
+        function renderAdmin() {
+            // Rewards list
+            document.getElementById("admin-rewards-list").innerHTML = state.rewards.map(r => `
+                <div class="flex items-center justify-between p-3 rounded-xl border border-slate-200 text-sm">
+                    <div class="flex items-center gap-3">
+                        <span class="text-2xl">${r.icon}</span>
+                        <div>
+                            <span class="font-bold text-slate-800">${r.name}</span>
+                            <span class="text-xs text-slate-500 block">${r.category} • ${r.cost} điểm</span>
+                        </div>
+                    </div>
+                    <button onclick="window.deleteReward('${r.id}')" class="text-rose-500 hover:text-rose-700 px-2 py-1"><i class="fa-solid fa-trash"></i></button>
+                </div>
+            `).join("");
+
+            // Redemptions list
+            const rdList = document.getElementById("admin-redemptions-list");
+            if (state.redemptions.length === 0) {
+                rdList.innerHTML = `<p class="text-xs text-slate-400">Chưa có đơn đổi quà nào.</p>`;
+            } else {
+                rdList.innerHTML = [...state.redemptions].reverse().map(rd => `
+                    <div class="flex flex-wrap items-center justify-between gap-2 p-3 rounded-xl border border-slate-200 text-sm">
+                        <div>
+                            <span class="font-bold text-slate-800">${rd.studentName}</span> đổi <strong class="text-indigo-600">${rd.rewardName}</strong>
+                            <span class="text-xs text-slate-400 block">${rd.date}</span>
+                        </div>
+                        <button onclick="window.toggleRedemptionStatus('${rd.id}')" class="px-3 py-1 rounded-lg text-xs font-bold ${rd.status === 'done' ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-500 text-white'}">
+                            ${rd.status === 'done' ? '✓ Đã phát' : 'Đánh dấu đã phát'}
+                        </button>
+                    </div>
+                `).join("");
+            }
+
+            // Questions list
+            const exListEl = document.getElementById("admin-exercises-list");
+            if (exListEl) {
+                exListEl.innerHTML = (state.exercises || []).map(ex => `
+                    <div class="flex items-center justify-between p-3 rounded-xl border border-slate-200 text-sm">
+                        <div>
+                            <span class="text-[10px] font-bold px-2 py-0.5 rounded ${ex.type === 'vocab' ? 'bg-blue-100 text-blue-700' : 'bg-emerald-100 text-emerald-700'} uppercase">${ex.type}</span>
+                            <span class="font-bold text-slate-800 ml-1">${ex.title}</span>
+                            <span class="text-xs text-slate-500 block">${(ex.questionIds || []).length} câu hỏi</span>
+                        </div>
+                        <button onclick="window.deleteRevisionExercise('${ex.id}')" class="text-rose-500 hover:text-rose-700 px-2 py-1"><i class="fa-solid fa-trash"></i></button>
+                    </div>
+                `).join("");
+            }
+
+            document.getElementById("admin-q-count").textContent = state.questions.length;
+            document.getElementById("admin-questions-list").innerHTML = state.questions.map(q => `
+                <div class="flex items-start justify-between gap-3 p-3 rounded-xl border border-slate-200 text-sm">
+                    <div>
+                        <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-slate-100 text-slate-600 uppercase">${q.type}</span>
+                        <p class="font-semibold text-slate-800 mt-1">${q.text}</p>
+                        <p class="text-xs text-emerald-600">Đáp án đúng: ${q.options[q.answer]}</p>
+                    </div>
+                    <button onclick="window.deleteQuestion('${q.id}')" class="text-rose-500 hover:text-rose-700 px-2 py-1"><i class="fa-solid fa-trash"></i></button>
+                </div>
+            `).join("");
+
+            // Tests list
+            document.getElementById("admin-tests-list").innerHTML = state.tests.map(t => `
+                <div class="flex items-center justify-between p-3 rounded-xl border border-slate-200 text-sm">
+                    <div>
+                        <span class="font-bold text-slate-800">${t.title}</span>
+                        <span class="text-xs text-slate-500 block">${t.questionIds.length} câu hỏi</span>
+                    </div>
+                    <button onclick="window.deleteTest('${t.id}')" class="text-rose-500 hover:text-rose-700 px-2 py-1"><i class="fa-solid fa-trash"></i></button>
+                </div>
+            `).join("");
+
+            // Students list
+            document.getElementById("admin-students-list").innerHTML = state.students.map(s => `
+                <div class="flex items-center justify-between p-3 rounded-xl border border-slate-200 text-sm">
+                    <div>
+                        <span class="font-bold text-slate-800">${s.nickname || s.name}</span>
+                        <span class="text-xs text-slate-500 ml-1">(${s.fullName || s.name})</span>
+                        <span class="text-xs text-amber-600 font-bold ml-2">${s.points} điểm</span>
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                        <button onclick="window.adjustStudentPoints('${s.id}', -1)" class="px-2.5 py-1 rounded-lg bg-rose-100 text-rose-700 font-bold text-xs">-1</button>
+                        <button onclick="window.adjustStudentPoints('${s.id}', 1)" class="px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-700 font-bold text-xs">+1</button>
+                    </div>
+                </div>
+            `).join("");
+        }
+
+        function addRewardItem() {
+            const name = document.getElementById("new-reward-name").value.trim();
+            const category = document.getElementById("new-reward-category").value;
+            const cost = parseInt(document.getElementById("new-reward-cost").value) || 10;
+            const icon = document.getElementById("new-reward-icon").value.trim() || "🥤";
+            if (!name) return showToast("Nhập tên quà trước nhé!", "error");
+            state.rewards.push({ id: "r" + Date.now(), name, category, cost, icon });
+            document.getElementById("new-reward-name").value = "";
+            saveState();
+            showToast("Đã thêm quà mới!", "success");
+        }
+
+        function deleteReward(id) {
+            state.rewards = state.rewards.filter(r => r.id !== id);
+            saveState();
+        }
+
+        function addPracticeQuestion() {
+            const type = document.getElementById("new-q-type").value;
+            const text = document.getElementById("new-q-text").value.trim();
+            const opt0 = document.getElementById("new-q-opt0").value.trim();
+            const opt1 = document.getElementById("new-q-opt1").value.trim();
+            const opt2 = document.getElementById("new-q-opt2").value.trim();
+            const opt3 = document.getElementById("new-q-opt3").value.trim();
+            const answer = parseInt(document.getElementById("new-q-answer").value) || 0;
+            const exp = document.getElementById("new-q-exp").value.trim();
+            if (!text || !opt0 || !opt1 || !opt2 || !opt3) {
+                return showToast("Vui lòng nhập đầy đủ câu hỏi và 4 đáp án!", "error");
+            }
+            const newQ = { id: "q" + Date.now(), type, text, options: [opt0, opt1, opt2, opt3], answer, exp };
+            state.questions.push(newQ);
+            ["new-q-text", "new-q-opt0", "new-q-opt1", "new-q-opt2", "new-q-opt3", "new-q-exp"].forEach(id => {
+                document.getElementById(id).value = "";
+            });
+            saveState();
+            showToast("Đã thêm câu hỏi mới!", "success");
+        }
+
+        function addRevisionExercise() {
+            const type = document.getElementById("new-ex-type").value;
+            const title = document.getElementById("new-ex-title").value.trim();
+            const desc = document.getElementById("new-ex-desc").value.trim();
+            if (!title) return showToast("Vui lòng nhập tên bài ôn tập!", "error");
+            const matchingQs = state.questions.filter(q => q.type === type).map(q => q.id);
+            if (!state.exercises) state.exercises = [];
+            state.exercises.push({ id: "ex" + Date.now(), type, title, desc, questionIds: matchingQs });
+            document.getElementById("new-ex-title").value = "";
+            document.getElementById("new-ex-desc").value = "";
+            saveState();
+            showToast("Đã tạo bài ôn tập mới!", "success");
+        }
+
+        function deleteRevisionExercise(id) {
+            state.exercises = (state.exercises || []).filter(ex => ex.id !== id);
+            saveState();
+        }
+
+        // ==================== AI QUESTION GENERATOR ====================
+        async function callGeminiWithBackoff(url, payload, maxRetries = 3) {
+            let delay = 1000;
+            for (let attempt = 0; attempt <= maxRetries; attempt++) {
+                try {
+                    const res = await fetch(url, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+                    if (!res.ok) throw new Error("HTTP " + res.status);
+                    return await res.json();
+                } catch (err) {
+                    if (attempt === maxRetries) throw err;
+                    await new Promise(r => setTimeout(r, delay));
+                    delay *= 2;
+                }
+            }
+        }
+
+        async function generateWithAI() {
+            const topic = document.getElementById("ai-topic").value.trim();
+            const type = document.getElementById("ai-type").value;
+            const count = Math.min(15, Math.max(1, parseInt(document.getElementById("ai-count").value) || 5));
+            const customTitle = document.getElementById("ai-target-title").value.trim();
+            const mode = document.getElementById("ai-target-mode").value;
+            const btn = document.getElementById("btn-ai-generate");
+
+            if (!topic) {
+                return showToast("Vui lòng nhập chủ đề để AI tạo câu hỏi!", "error");
+            }
+
+            const originalBtnHtml = btn.innerHTML;
+            btn.disabled = true;
+            btn.classList.add("opacity-75", "cursor-not-allowed");
+            btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i><span>Đang tạo ${count} câu hỏi bằng AI...</span>`;
+
+            try {
+                const apiKey = "";
+                const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+                const typeLabel = type === "vocab" ? "Từ vựng (Vocabulary)" : "Ngữ pháp (Grammar)";
+                const prompt = `Bạn là giáo viên tiếng Anh tại Việt Nam. Hãy tạo chính xác ${count} câu hỏi trắc nghiệm khách quan về chủ đề "${topic}" (mảng: ${typeLabel}).
+Mỗi câu hỏi gồm:
+- text: Nội dung câu hỏi rõ ràng (bằng tiếng Anh hoặc tiếng Việt phù hợp cho học sinh).
+- options: Mảng đúng 4 lựa chọn [A, B, C, D].
+- answer: Chỉ số đáp án đúng (0, 1, 2 hoặc 3).
+- exp: Giải thích ngắn gọn bằng tiếng Việt.`;
+
+                const payload = {
+                    contents: [{ parts: [{ text: prompt }] }],
+                    generationConfig: {
+                        responseMimeType: "application/json",
+                        responseSchema: {
+                            type: "ARRAY",
+                            items: {
+                                type: "OBJECT",
+                                properties: {
+                                    "text": { "type": "STRING" },
+                                    "options": {
+                                        "type": "ARRAY",
+                                        "items": { "type": "STRING" }
+                                    },
+                                    "answer": { "type": "INTEGER" },
+                                    "exp": { "type": "STRING" }
+                                },
+                                "required": ["text", "options", "answer", "exp"]
+                            }
+                        }
+                    }
+                };
+
+                const result = await callGeminiWithBackoff(apiUrl, payload);
+                const rawText = result?.candidates?.[0]?.content?.parts?.[0]?.text;
+                if (!rawText) throw new Error("Không nhận được dữ liệu từ AI");
+
+                const generated = JSON.parse(rawText);
+                if (!Array.isArray(generated) || generated.length === 0) {
+                    throw new Error("Danh sách câu hỏi trống");
+                }
+
+                const newQuestionIds = [];
+                const baseTs = Date.now();
+                generated.forEach((item, idx) => {
+                    if (!item.text || !Array.isArray(item.options) || item.options.length < 4) return;
+                    const qId = `q_${baseTs}_${idx}`;
+                    const ans = Math.min(3, Math.max(0, parseInt(item.answer) || 0));
+                    state.questions.push({
+                        id: qId,
+                        type,
+                        text: item.text,
+                        options: item.options.slice(0, 4),
+                        answer: ans,
+                        exp: item.exp || ""
+                    });
+                    newQuestionIds.push(qId);
+                });
+
+                if (newQuestionIds.length === 0) throw new Error("Dữ liệu câu hỏi không hợp lệ");
+
+                const title = customTitle || `${type === "vocab" ? "Từ vựng" : "Ngữ pháp"}: ${topic}`;
+                if (mode === "exercise") {
+                    if (!state.exercises) state.exercises = [];
+                    state.exercises.push({
+                        id: "ex_" + baseTs,
+                        type,
+                        title,
+                        desc: `Bài ôn tập do AI tạo (${newQuestionIds.length} câu)`,
+                        questionIds: newQuestionIds
+                    });
+                    showToast(`AI đã tạo Bài ôn tập "${title}" (${newQuestionIds.length} câu)!`, "success");
+                } else {
+                    state.tests.push({
+                        id: "t_" + baseTs,
+                        title,
+                        desc: `Bài kiểm tra do AI tạo (${newQuestionIds.length} câu)`,
+                        questionIds: newQuestionIds
+                    });
+                    showToast(`AI đã tạo Bài kiểm tra "${title}" (${newQuestionIds.length} câu)!`, "success");
+                }
+
+                document.getElementById("ai-topic").value = "";
+                document.getElementById("ai-target-title").value = "";
+                saveState();
+            } catch (err) {
+                console.error("AI generate error:", err);
+                showToast("Không thể tạo câu hỏi bằng AI lúc này. Thầy/cô vui lòng thử lại!", "error");
+            } finally {
+                btn.disabled = false;
+                btn.classList.remove("opacity-75", "cursor-not-allowed");
+                btn.innerHTML = originalBtnHtml;
+            }
+        }
+
+        function deleteQuestion(id) {
+            state.questions = state.questions.filter(q => q.id !== id);
+            saveState();
+        }
+
+        function addNewTest() {
+            const title = document.getElementById("new-test-title").value.trim();
+            const desc = document.getElementById("new-test-desc").value.trim();
+            const count = parseInt(document.getElementById("new-test-count").value) || 5;
+            if (!title) return showToast("Vui lòng nhập tên bài kiểm tra!", "error");
+            const shuffled = [...state.questions].sort(() => 0.5 - Math.random()).slice(0, count);
+            state.tests.push({ id: "t" + Date.now(), title, desc, questionIds: shuffled.map(q => q.id) });
+            document.getElementById("new-test-title").value = "";
+            document.getElementById("new-test-desc").value = "";
+            saveState();
+            showToast("Đã tạo bài kiểm tra mới!", "success");
+        }
+
+        function deleteTest(id) {
+            state.tests = state.tests.filter(t => t.id !== id);
+            saveState();
+        }
+
+        function adjustStudentPoints(id, delta) {
+            const s = state.students.find(x => x.id === id);
+            if (!s) return;
+            s.points = Math.max(0, (s.points || 0) + delta);
+            saveState();
+        }
+
+        function toggleRedemptionStatus(id) {
+            const rd = state.redemptions.find(x => x.id === id);
+            if (!rd) return;
+            rd.status = rd.status === "done" ? "pending" : "done";
+            saveState();
+        }
+
+        // ==================== MASTER RENDER ====================
+        function renderAll() {
+            const student = getCurrentStudent();
+            const displayName = student.nickname || student.name;
+            const setText = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+            setText("header-student-name", displayName);
+            setText("header-student-points", student.points);
+            setText("hero-student-name", displayName);
+            setText("hero-points", student.points);
+            setText("hero-practice-progress", `${student.practiceCount || 0}/10`);
+            const heroBar = document.getElementById("hero-progress-bar");
+            if (heroBar) heroBar.style.width = `${Math.min(100, (student.points / 10) * 100)}%`;
+
+            if (isTeacherMode) {
+                renderAdmin();
+            } else {
+                renderPractice();
+                renderTests();
+                renderStore();
+            }
+        }
+
+        // Expose functions to inline HTML handlers (module scope)
+        Object.assign(window, {
+            switchTab, startPracticeMode, toggleRoleMode, switchToStudentMode,
+            switchAdminTab, openProfileModal, closeModal, selectStudent,
+            switchAuthTab, loginStudent, registerStudent,
+            verifyAdminPin, filterPractice,
+            openPracticeExercise, closePracticeExercise,
+            answerPractice, nextPractice, startTest, setTestAnswer, cancelTest, submitTest,
+            redeemReward, addRewardItem, deleteReward, addPracticeQuestion,
+            addRevisionExercise, deleteRevisionExercise, generateWithAI,
+            deleteQuestion, addNewTest, deleteTest, adjustStudentPoints,
+            toggleRedemptionStatus
+        });
+
+        // Start app
+        initFirebase();
+    </script>
+</body>
+</html>
